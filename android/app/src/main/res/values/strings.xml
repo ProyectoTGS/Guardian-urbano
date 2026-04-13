@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Guardian Urbano</string>
+    <string name="title_activity_main">Guardian Urbano</string>
+    <string name="package_name">com.guardianurbano.app</string>
+    <string name="custom_url_scheme">com.guardianurbano.app</string>
+</resources>

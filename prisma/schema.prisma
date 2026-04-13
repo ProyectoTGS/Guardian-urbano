@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ReporterProfile {
+  id        String     @id @default(cuid())
+  deviceKey String     @unique
+  pseudonym String
+  createdAt DateTime   @default(now())
+  incidents Incident[]
+}
+
+model IncidentCategory {
+  id          String     @id
+  group       String
+  name        String
+  severity    Int
+  isCritical  Boolean    @default(false)
+  isSensitive Boolean    @default(false)
+  incidents   Incident[]
+}
+
+model Zone {
+  id         String     @id
+  name       String
+  population Int
+  areaKm2    Float
+  centerLat  Float
+  centerLng  Float
+  incidents  Incident[]
+}
+
+model DuplicateCluster {
+  id        String     @id @default(cuid())
+  reason    String
+  createdAt DateTime   @default(now())
+  incidents Incident[]
+}
+
+model Incident {
+  id                 String                  @id @default(cuid())
+  publicId           String                  @unique
+  categoryId         String
+  category           IncidentCategory        @relation(fields: [categoryId], references: [id])
+  reporterId         String?
+  reporter           ReporterProfile?        @relation(fields: [reporterId], references: [id])
+  zoneId             String
+  zone               Zone                    @relation(fields: [zoneId], references: [id])
+  duplicateClusterId String?
+  duplicateCluster   DuplicateCluster?       @relation(fields: [duplicateClusterId], references: [id])
+  severity           Int
+  comment            String
+  lat                Float
+  lng                Float
+  publicLat          Float
+  publicLng          Float
+  incidentAt         DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  status             String                  @default("RECIBIDO")
+  confidenceScore    Float                   @default(0.72)
+  source             String                  @default("USER")
+  isDuplicate        Boolean                 @default(false)
+  isSensitive        Boolean                 @default(false)
+  isValidated        Boolean                 @default(false)
+  isRejected         Boolean                 @default(false)
+  flagsJson          String                  @default("{}")
+  attachments        IncidentAttachment[]
+  history            IncidentStatusHistory[]
+  adminNotes         AdminNote[]
+
+  @@index([status])
+  @@index([zoneId])
+  @@index([categoryId])
+  @@index([createdAt])
+}
+
+model IncidentAttachment {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  fileName   String
+  mimeType   String?
+  url        String?
+  sizeBytes  Int?
+  createdAt  DateTime @default(now())
+}
+
+model IncidentStatusHistory {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  actor      String   @default("system")
+  note       String?
+  createdAt  DateTime @default(now())
+}
+
+model AdminNote {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  author     String   @default("operador-demo")
+  body       String
+  createdAt  DateTime @default(now())
+}
+
+model MetricsSnapshot {
+  id        String   @id @default(cuid())
+  zoneId    String?
+  window    String
+  payload   String
+  createdAt DateTime @default(now())
+}
